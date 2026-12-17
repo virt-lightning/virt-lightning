@@ -127,19 +127,19 @@
   },
   {
     "name": "ubuntu-22.04",
-    "qcow2_url": "https://cloud-images.ubuntu.com/server/releases/jammy/release-20261004/ubuntu-22.04-server-cloudimg-amd64.img",
+    "qcow2_url": "https://cloud-images.ubuntu.com/server/releases/jammy/release-20261213/ubuntu-22.04-server-cloudimg-amd64.img",
     "meta": {},
     "yaml_url": ""
   },
   {
     "name": "ubuntu-24.04",
-    "qcow2_url": "https://cloud-images.ubuntu.com/server/releases/noble/release-20260926/ubuntu-24.04-server-cloudimg-amd64.img",
+    "qcow2_url": "https://cloud-images.ubuntu.com/server/releases/noble/release-20261213/ubuntu-24.04-server-cloudimg-amd64.img",
     "meta": {},
     "yaml_url": ""
   },
   {
     "name": "ubuntu-26.04",
-    "qcow2_url": "https://cloud-images.ubuntu.com/server/releases/resolute/release-20260927/ubuntu-26.04-server-cloudimg-amd64.img",
+    "qcow2_url": "https://cloud-images.ubuntu.com/server/releases/resolute/release-20261212/ubuntu-26.04-server-cloudimg-amd64.img",
     "meta": {},
     "yaml_url": ""
   },
@@ -695,6 +695,68 @@
     "name": "ubuntu-25.10",
     "qcow2_url": "https://cloud-images.ubuntu.com/server/releases/questing/release-20260703/ubuntu-25.10-server-cloudimg-amd64.img",
     "meta": {},
+    "yaml_url": ""
+  },
+  {
+    "name": "rockylinux-10",
+    "qcow2_url": "https://download.rockylinux.org/pub/rocky/10/images/x86_64/Rocky-10-GenericCloud.latest.x86_64.qcow2",
+    "meta": {},
+    "yaml_url": ""
+  },
+  {
+    "name": "ubuntu-26.10",
+    "qcow2_url": "https://cloud-images.ubuntu.com/server/releases/stonking/release-20261203/ubuntu-26.10-server-cloudimg-amd64.img",
+    "meta": {},
+    "yaml_url": ""
+  },
+  {
+    "name": "fedora-45",
+    "qcow2_url": "https://download.fedoraproject.org/pub/fedora/linux/releases/45/Cloud/x86_64/images/Fedora-Cloud-Base-Generic-45-1.4.x86_64.qcow2",
+    "meta": {},
+    "yaml_url": ""
+  },
+  {
+    "name": "freebsd-15.2-ufs",
+    "qcow2_url": "https://download.freebsd.org/releases/VM-IMAGES/15.2-RELEASE/amd64/Latest/FreeBSD-15.2-RELEASE-amd64-BASIC-CLOUDINIT-ufs.qcow2.xz",
+    "meta": {
+      "write_files": [
+        {
+          "content": "# Workaround for https://bugs.freebsd.org/bugzilla/show_bug.cgi?id=292137\nnameserver 8.8.8.8\n",
+          "owner": "root:root",
+          "path": "/etc/resolv.conf",
+          "permissions": "0644",
+          "append": true
+        }
+      ],
+      "packages": [
+        "sudo"
+      ],
+      "groups": [
+        "wheel"
+      ]
+    },
+    "yaml_url": ""
+  },
+  {
+    "name": "freebsd-15.2-zfs",
+    "qcow2_url": "https://download.freebsd.org/releases/VM-IMAGES/15.2-RELEASE/amd64/Latest/FreeBSD-15.2-RELEASE-amd64-BASIC-CLOUDINIT-zfs.qcow2.xz",
+    "meta": {
+      "write_files": [
+        {
+          "content": "# Workaround for https://bugs.freebsd.org/bugzilla/show_bug.cgi?id=292137\nnameserver 8.8.8.8\n",
+          "owner": "root:root",
+          "path": "/etc/resolv.conf",
+          "permissions": "0644",
+          "append": true
+        }
+      ],
+      "packages": [
+        "sudo"
+      ],
+      "groups": [
+        "wheel"
+      ]
+    },
     "yaml_url": ""
   }
 ]
