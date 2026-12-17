@@ -29,6 +29,7 @@
 - fedora-42
 - fedora-43
 - fedora-44
+- fedora-45
 - freebsd-13.4-ufs
 - freebsd-13.4-zfs
 - freebsd-14.1-ufs
@@ -43,6 +44,8 @@
 - freebsd-15.0-zfs
 - freebsd-15.1-ufs
 - freebsd-15.1-zfs
+- freebsd-15.2-ufs
+- freebsd-15.2-zfs
 - gentoo-latest
 - gentoo-systemd-latest
 - netbsd-10.0-ufs
@@ -52,6 +55,7 @@
 - openbsd-7.8-ufs
 - openbsd-7.9-ufs
 - opensuse-leap-15.2
+- rockylinux-10
 - rockylinux-8
 - rockylinux-9
 - ubuntu-10.04
@@ -86,3 +90,4 @@
 - ubuntu-25.04
 - ubuntu-25.10
 - ubuntu-26.04
+- ubuntu-26.10
