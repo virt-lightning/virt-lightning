@@ -54,9 +54,7 @@ symbols = get_symbols()
 
 
 def run_cmd(cmd, cwd=None):
-    proc = subprocess.Popen(
-        cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=cwd
-    )
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=cwd)
     outs, errs = proc.communicate()
     if proc.returncode != 0:
         raise Exception("A command has failed: ", outs, errs)
@@ -87,9 +85,7 @@ class LibvirtHypervisor:
     def domain_type(self):
         caps = self.conn.getCapabilities()
         root = ET.fromstring(caps)
-        available = [
-            e.attrib["type"] for e in root.findall("./guest/arch/domain[@type]")
-        ]
+        available = [e.attrib["type"] for e in root.findall("./guest/arch/domain[@type]")]
         if not available:
             raise Exception("No domain type available!")
         if "kvm" not in available:
@@ -171,9 +167,7 @@ class LibvirtHypervisor:
         )
         if not distro_configuration_file.exists():
             return {}
-        config: dict = (
-            yaml.load(distro_configuration_file.open("r"), Loader=yaml.SafeLoader) or {}
-        )
+        config: dict = yaml.load(distro_configuration_file.open("r"), Loader=yaml.SafeLoader) or {}
         return config
 
     def list_domains(self):
@@ -309,9 +303,7 @@ class LibvirtHypervisor:
                         # services key.
                         # https://opendev.org/openstack/nova/commit/4b333b989dfc778a8b61db4a1b8552e988a10471
                         "dns_nameservers": net_dns_nameservers,
-                        "services": [
-                            {"type": "dns", "address": ns} for ns in net_dns_nameservers
-                        ],
+                        "services": [{"type": "dns", "address": ns} for ns in net_dns_nameservers],
                     }
                 )
             else:
@@ -806,7 +798,7 @@ class LibvirtDomain:
                 "gecos": "virt-bootstrap user",
                 "sudo": "ALL=(ALL) NOPASSWD:ALL",
                 "ssh_authorized_keys": [self.ssh_key],
-                "groups": ["wheel"]
+                "groups": ["wheel"],
             }
         ]
 
@@ -1094,9 +1086,7 @@ class LibvirtDomain:
                 reader, _ = await asyncio.open_connection(str(self.ipv4.ip), 22)
                 data = await reader.read(10)
                 if data.decode().startswith("SSH"):
-                    logger.info(
-                        f"{symbols.COMPUTER.value} {self.name} found at {self.ipv4.ip}!"
-                    )
+                    logger.info(f"{symbols.COMPUTER.value} {self.name} found at {self.ipv4.ip}!")
                     return
             except OSError:
                 pass

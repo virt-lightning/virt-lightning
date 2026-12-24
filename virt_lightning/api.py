@@ -103,9 +103,7 @@ def _start_domain(hv, host, context, configuration):
         return
     else:
         logger.info(f"Skipping {host['name']}, already here but is not running.")
-        logger.info(
-            f"You can restart it with: virsh -c qemu:///system start {host['name']}"
-        )
+        logger.info(f"You can restart it with: virsh -c qemu:///system start {host['name']}")
         logger.info(f"You can also destroy the instance with: vl stop {host['name']}")
         raise VMNotRunningError(host["name"])
 
@@ -209,9 +207,7 @@ def up(virt_lightning_yaml, configuration, context="default", **kwargs):
         futures = []
         for host in virt_lightning_yaml:
             futures.append(
-                loop.run_in_executor(
-                    pool, _start_domain, hv, host, context, configuration
-                )
+                loop.run_in_executor(pool, _start_domain, hv, host, context, configuration)
             )
 
         domain_reachable_futures = []
@@ -228,17 +224,13 @@ def up(virt_lightning_yaml, configuration, context="default", **kwargs):
     logger.info("%s You are all set", symbols.THUMBS_UP.value)
 
 
-def start(
-    configuration, context="default", enable_console=False, console_fd=None, **kwargs
-):
+def start(configuration, context="default", enable_console=False, console_fd=None, **kwargs):
     """Start a single VM."""
     conn = _connect_libvirt(configuration.libvirt_uri)
     hv = vl.LibvirtHypervisor(conn)
     hv.init_network(configuration.network_name, configuration.network_cidr)
     hv.init_storage_pool(configuration.storage_pool)
-    host = {
-        k: kwargs[k] for k in ["name", "distro", "memory", "vcpus"] if kwargs.get(k)
-    }
+    host = {k: kwargs[k] for k in ["name", "distro", "memory", "vcpus"] if kwargs.get(k)}
     if kwargs.get("disk"):
         host.update({"disks": [{"size": x} for x in kwargs["disk"]]})
     _ensure_image_exists(hv, [host])
@@ -262,9 +254,7 @@ def start(
             content = stream.recv(1024 * 1024).decode("utf-8", errors="ignore")
             console_fd.write(content)
 
-        stream.eventAddCallback(
-            libvirt.VIR_STREAM_EVENT_READABLE, stream_callback, console
-        )
+        stream.eventAddCallback(libvirt.VIR_STREAM_EVENT_READABLE, stream_callback, console)
 
     async def deploy():
         await domain.reachable()
@@ -293,9 +283,7 @@ def stop(configuration, **kwargs):
     if not domain:
         vm_list = [d.name for d in hv.list_domains()]
         if vm_list:
-            logger.info(
-                "No VM called %s in: %s", kwargs.get("name"), ", ".join(vm_list)
-            )
+            logger.info("No VM called %s in: %s", kwargs.get("name"), ", ".join(vm_list))
         else:
             logger.info("No running VM.")
         raise VMNotFoundError(kwargs["name"])
@@ -479,7 +467,6 @@ def fetch_distro(
     opener = urllib.request.build_opener(RedirectFilter)
     urllib.request.install_opener(opener)
 
-
     def get_image_info():
         # Try private hub first, then distro index
         for images_url in configuration.private_hub:
@@ -489,25 +476,20 @@ def fetch_distro(
                 return {"qcow2_url": download_url}
             except urllib.error.HTTPError as e:
                 if e.code == 404:
-                    logger.info(
-                        "Image: %s not found from url: %s", kwargs["distro"], images_url
-                    )
+                    logger.info("Image: %s not found from url: %s", kwargs["distro"], images_url)
                     continue
                 raise
         else:
             # Try from distro index
             image_index = get_image_index(configuration)
             try:
-                image_info = [i for i in image_index if i["name"] == kwargs["distro"]][
-                    0
-                ]
+                image_info = [i for i in image_index if i["name"] == kwargs["distro"]][0]
                 return image_info
             except (IndexError, KeyError):
                 raise ImageNotFoundUpstreamError(kwargs["distro"]) from None
 
     image_info = {} if custom_url else get_image_info()
     download_url = custom_url or image_info["qcow2_url"]
-
 
     # Open the URL if not already opened
     try:
@@ -522,9 +504,7 @@ def fetch_distro(
 
     # Check if content is xz-compressed
     content_type = r.headers.get("Content-Type", "")
-    is_xz_compressed = (
-        content_type.lower() == "application/x-xz" or download_url.endswith(".xz")
-    )
+    is_xz_compressed = content_type.lower() == "application/x-xz" or download_url.endswith(".xz")
 
     if is_xz_compressed:
         logger.info("Detected xz-compressed content, decompressing during download...")

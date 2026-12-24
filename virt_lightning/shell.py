@@ -42,7 +42,7 @@ def how_to_fix_auth_error():
         print("Virt-Lightning cannot access the local libvirt service.")  # noqa: T001
         print(  # noqa: T001
             f"Your user should probably be in the {group} group. "
-            f"You can add the user {getpass. getuser()} in the group {group} with the "
+            f"You can add the user {getpass.getuser()} in the group {group} with the "
             "following command:"
         )
         print(  # noqa: T001
@@ -55,9 +55,7 @@ def console(configuration, name=None, **kwargs):
     hv = vl.LibvirtHypervisor(conn)
 
     def go_console(domain):
-        os.execlp(
-            "virsh", "virsh", "-c", configuration.libvirt_uri, "console", domain.name
-        )
+        os.execlp("virsh", "virsh", "-c", configuration.libvirt_uri, "console", domain.name)
 
     if name:
         go_console(hv.get_domain_by_name(name))
@@ -70,10 +68,7 @@ def viewer(configuration, name=None, **kwargs):
     hv = vl.LibvirtHypervisor(conn)
 
     def virt_viewer_binary():
-        paths = [
-            pathlib.PosixPath(i, "virt-viewer")
-            for i in os.environ["PATH"].split(os.pathsep)
-        ]
+        paths = [pathlib.PosixPath(i, "virt-viewer") for i in os.environ["PATH"].split(os.pathsep)]
         for exe in paths:
             if exe.exists():
                 return exe
@@ -258,7 +253,7 @@ Commands:
         "images",
         help="List all the images available locally",
         parents=[parent_parser],
-        aliases=["distro_list"]
+        aliases=["distro_list"],
     )
     action_subparsers.add_parser(
         "remote_images",
@@ -326,18 +321,14 @@ Commands:
 
     if args.action == "ansible_inventory":
         print(  # noqa: T001
-            virt_lightning.api.ansible_inventory(
-                configuration=configuration, **vars(args)
-            )
+            virt_lightning.api.ansible_inventory(configuration=configuration, **vars(args))
         )
     elif args.action == "ssh_config":
         print(  # noqa: T001
             virt_lightning.api.ssh_config(configuration=configuration, **vars(args))
         )
     elif args.action in ["images", "distro_list"]:
-        for distro_name in virt_lightning.api.images(
-            configuration=configuration, **vars(args)
-        ):
+        for distro_name in virt_lightning.api.images(configuration=configuration, **vars(args)):
             print(f"- distro: {distro_name}")  # noqa: T001
     elif args.action == "remote_images":
         try:
@@ -357,9 +348,7 @@ Commands:
         )
     elif args.action == "status":
         results = {}
-        for status in virt_lightning.api.status(
-            configuration=configuration, **vars(args)
-        ):
+        for status in virt_lightning.api.status(configuration=configuration, **vars(args)):
             results[status["name"]] = {
                 "name": status["name"],
                 "ipv4": status["ipv4"] or "waiting",
@@ -368,9 +357,7 @@ Commands:
                 "distro": status["distro"],
             }
 
-        output_template = (
-            "{computer} {name:<13}   {arrow}   {username}@{ipv4:>5} [{distro}]"
-        )
+        output_template = "{computer} {name:<13}   {arrow}   {username}@{ipv4:>5} [{distro}]"
         for _, v in sorted(results.items()):
             print(  # noqa: T001
                 output_template.format(
@@ -437,6 +424,7 @@ Commands:
                 f"ℹ️ You may be able to download the image with the `vl pull {e.name}` command."
             )
             exit(1)
+
 
 if __name__ == "__main__":
     main()
