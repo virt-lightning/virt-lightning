@@ -11,6 +11,7 @@ import re
 import sys
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from textwrap import dedent
 
 import libvirt
 import yaml
@@ -335,12 +336,11 @@ def ssh_config(configuration, context="default", **kwargs):
     conn = _connect_libvirt(configuration.libvirt_uri)
     hv = vl.LibvirtHypervisor(conn)
 
-    ssh_host_template = (
-        "Host {name}\n"
-        "     Hostname {ipv4}\n"
-        "     User {username}\n"
-        "     IdentityFile {ssh_key_file}\n"
-    )
+    ssh_host_template = dedent("""\
+            Host {name}
+                Hostname {ipv4}
+                User {username}
+                """)
 
     output = ""
     groups = {}
@@ -352,13 +352,9 @@ def ssh_config(configuration, context="default", **kwargs):
             continue
 
         template = ssh_host_template
-
-        output += template.format(
-            name=domain.name,
-            username=domain.username,
-            ipv4=domain.ipv4.ip,
-            ssh_key_file=domain.ssh_key,
-        )
+        output += template.format(name=domain.name, username=domain.username, ipv4=domain.ipv4.ip)
+        if (keyfile := domain.ssh_key_file) is not None:
+            output += f"    IdentityFile {keyfile}\n"
 
     for group_name, domains in groups.items():
         output += f"\n[{group_name}]"

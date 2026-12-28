@@ -19,13 +19,15 @@ def test_context(domain):
     assert domain.context == "something"
 
 
-def test_load_ssh_key(domain, tmp_path):
-    CONTENT = "dummy ssh key"
+# Check that we can load multiple ssh keys
+def test_load_ssh_keys(domain, tmp_path):
+    CONTENT = "dummy ssh key 1\ndummy ssh key 2\n"
     p = tmp_path / "id_rsa.pub"
     p.write_text(CONTENT)
 
     domain.load_ssh_key_file(p)
-    assert domain.ssh_key == CONTENT
+    expected_keys = ["dummy ssh key 1", "dummy ssh key 2"]
+    assert domain.ssh_keys == expected_keys
 
 
 def test_vcpus(domain):
