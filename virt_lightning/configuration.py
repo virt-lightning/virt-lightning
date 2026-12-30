@@ -57,9 +57,7 @@ class AbstractConfiguration(metaclass=ABCMeta):
         pass
 
     def __repr__(self):
-        return (
-            f"Configuration(libvirt_uri={self.libvirt_uri}, username={self.username})"
-        )
+        return f"Configuration(libvirt_uri={self.libvirt_uri}, username={self.username})"
 
 
 class Configuration(AbstractConfiguration):

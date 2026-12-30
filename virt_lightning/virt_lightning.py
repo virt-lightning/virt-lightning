@@ -54,9 +54,7 @@ symbols = get_symbols()
 
 
 def run_cmd(cmd, cwd=None):
-    proc = subprocess.Popen(
-        cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=cwd
-    )
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=cwd)
     outs, errs = proc.communicate()
     if proc.returncode != 0:
         raise Exception("A command has failed: ", outs, errs)
@@ -87,9 +85,7 @@ class LibvirtHypervisor:
     def domain_type(self):
         caps = self.conn.getCapabilities()
         root = ET.fromstring(caps)
-        available = [
-            e.attrib["type"] for e in root.findall("./guest/arch/domain[@type]")
-        ]
+        available = [e.attrib["type"] for e in root.findall("./guest/arch/domain[@type]")]
         if not available:
             raise Exception("No domain type available!")
         if "kvm" not in available:
@@ -171,9 +167,7 @@ class LibvirtHypervisor:
         )
         if not distro_configuration_file.exists():
             return {}
-        config: dict = (
-            yaml.load(distro_configuration_file.open("r"), Loader=yaml.SafeLoader) or {}
-        )
+        config: dict = yaml.load(distro_configuration_file.open("r"), Loader=yaml.SafeLoader) or {}
         return config
 
     def list_domains(self):
@@ -309,9 +303,7 @@ class LibvirtHypervisor:
                         # services key.
                         # https://opendev.org/openstack/nova/commit/4b333b989dfc778a8b61db4a1b8552e988a10471
                         "dns_nameservers": net_dns_nameservers,
-                        "services": [
-                            {"type": "dns", "address": ns} for ns in net_dns_nameservers
-                        ],
+                        "services": [{"type": "dns", "address": ns} for ns in net_dns_nameservers],
                     }
                 )
             else:
@@ -340,7 +332,7 @@ class LibvirtHypervisor:
                 "local-hostname": domain.name,
                 "name": domain.name,
                 "meta": {},
-                "public_keys": {"default": domain.ssh_key},
+                "public_keys": {f"key-{i}": k for i, k in enumerate(domain.ssh_keys)},
                 "uuid": domain.dom.UUIDString(),
                 "admin_pass": domain.root_password,
             }
@@ -716,7 +708,7 @@ class LibvirtDomain:
             "packages": [],
             "write_files": [],
         }
-        self._ssh_key = None
+        self.ssh_keys = []
         self.default_nic_model = None
         self.nics = []
         self.meta_data_media_type = None
@@ -738,18 +730,19 @@ class LibvirtDomain:
         self.record_metadata("root_password", value)
 
     @property
-    def ssh_key(self):
-        return self._ssh_key
+    def ssh_key_file(self):
+        return self.get_metadata("ssh_key_file")
 
-    @ssh_key.setter
-    def ssh_key(self, value):
-        self._ssh_key = value
+    @ssh_key_file.setter
+    def ssh_key_file(self, ssh_key_file):
+        self.record_metadata("ssh_key_file", ssh_key_file)
 
     def load_ssh_key_file(self, ssh_key_file):
         doc_url = "https://help.github.com/articles/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent/#generating-a-new-ssh-key"
         if ssh_key_file is not None:
             try:
-                self.ssh_key = pathlib.Path(ssh_key_file).expanduser().read_text()
+                self.ssh_keys = pathlib.Path(ssh_key_file).expanduser().read_text().splitlines()
+                self.ssh_key_file = ssh_key_file
             except OSError:
                 logger.error(
                     f"Can not read {ssh_key_file}. If you don't have any SSH key, "
@@ -764,16 +757,16 @@ class LibvirtDomain:
                 raise
         else:
             try:
-                self.ssh_key = subprocess.run(
+                self.ssh_keys = subprocess.run(
                     ["ssh-add", "-L"], capture_output=True, check=True, text=True
-                ).stdout
+                ).stdout.splitlines()
             except subprocess.CalledProcessError:
                 logger.error("Failed loading SSH key(s) from `ssh-add -L`.")
                 raise
 
-        self.user_data["ssh_authorized_keys"] = self.ssh_key.splitlines()
+        self.user_data["ssh_authorized_keys"] = self.ssh_keys
         if "users" in self.user_data:
-            self.user_data["users"][0]["ssh_authorized_keys"] = [self.ssh_key]
+            self.user_data["users"][0]["ssh_authorized_keys"] = self.ssh_keys
 
     @property
     def distro(self):
@@ -805,8 +798,8 @@ class LibvirtDomain:
                 "name": username,
                 "gecos": "virt-bootstrap user",
                 "sudo": "ALL=(ALL) NOPASSWD:ALL",
-                "ssh_authorized_keys": [self.ssh_key],
-                "groups": ["wheel"]
+                "ssh_authorized_keys": self.ssh_keys,
+                "groups": ["wheel"],
             }
         ]
 
@@ -1094,9 +1087,7 @@ class LibvirtDomain:
                 reader, _ = await asyncio.open_connection(str(self.ipv4.ip), 22)
                 data = await reader.read(10)
                 if data.decode().startswith("SSH"):
-                    logger.info(
-                        f"{symbols.COMPUTER.value} {self.name} found at {self.ipv4.ip}!"
-                    )
+                    logger.info(f"{symbols.COMPUTER.value} {self.name} found at {self.ipv4.ip}!")
                     return
             except OSError:
                 pass

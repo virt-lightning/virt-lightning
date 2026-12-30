@@ -116,9 +116,7 @@ def test_remove_domain_from_network(hv, domain):
     </ip>
     </network>"""
     mock_mac_addresses = patch("LibvirtDomain.mac_adresses")
-    mock_mac_addresses.__get__ = Mock(
-        return_value=["52:54:00:0f:91:5e", "52:54:00:0f:91:33"]
-    )
+    mock_mac_addresses.__get__ = Mock(return_value=["52:54:00:0f:91:5e", "52:54:00:0f:91:33"])
     domain.ipv4 = "192.168.123.5/24"
     hv.network_obj.XMLDesc = Mock(return_value=NET_XML)
     hv.network_obj.update = Mock()
